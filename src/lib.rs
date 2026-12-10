@@ -1008,13 +1008,16 @@ pub extern "C" fn mcpg_plugin_register() -> PluginRegistration {
                 },
             },
         ]),
-        // Declares the required typed capabilities. The plugin posts
-        // to Slack webhooks, so it needs `NetworkOutbound`. Tool-gate
-        // / HTTP-route / approval notifier are all served by the same
-        // cdylib, so this is one set across the multi-vtable.
+        // Must equal plugin.yaml `required_capabilities`: the packaged
+        // loader refuses any difference. Posting to Slack needs
+        // `NetworkOutbound`; the interactivity callback route needs
+        // `HttpRouteServe`. All entities share this one set.
         capabilities: RVec::from(vec![
             ::mcpg_plugin_protocol::abi::TypedCapabilityDecl::from_capability(
                 &::mcpg_plugin_protocol::capability::Capability::NetworkOutbound,
+            ),
+            ::mcpg_plugin_protocol::abi::TypedCapabilityDecl::from_capability(
+                &::mcpg_plugin_protocol::capability::Capability::HttpRouteServe,
             ),
         ]),
         // Not a backend plugin — no backend profile to declare.
